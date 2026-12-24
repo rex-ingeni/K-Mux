@@ -1,8 +1,8 @@
 {
-  "version": "0.4.2",
-  "url": "https://github.com/rex-ingeni/K-Mux/releases/download/v0.4.2/K-Mux-0.4.2-arm64.zip",
-  "size": 131219879,
-  "sha256": "9711379d2bf97e368c938f6c6d9193b1684f5dd02644e57540d6765fa55d8988",
-  "dmg": "https://github.com/rex-ingeni/K-Mux/releases/download/v0.4.2/K-Mux-0.4.2-arm64.dmg",
-  "notes": "주요 변경점\n- GUI와 TUI 판에서 Claude 계정을 전환할 때 기존 대화 복원과 실행 경로 처리를 개선했습니다.\n- 연결된 Claude 계정의 재로그인 기능을 추가했습니다.\n- 판 계정 메뉴의 사용량 표시와 전환 불가 안내를 개선했습니다.\n- 우측 파일 뷰어에 폴더 트리 탐색과 폴더 아이콘을 추가했습니다.\n- 판의 터미널 색상 환경과 메뉴바 사용량 표시의 정렬을 개선했습니다."
+  "version": "0.4.3",
+  "url": "https://github.com/rex-ingeni/K-Mux/releases/download/v0.4.3/K-Mux-0.4.3-arm64.zip",
+  "size": 102517727,
+  "sha256": "6f86367278b1155b10e418d432cd65465ac94edbc135eda17d34cd750e59bf84",
+  "dmg": "https://github.com/rex-ingeni/K-Mux/releases/download/v0.4.3/K-Mux-0.4.3-arm64.dmg",
+  "notes": "주요 변경점\n- 터미널 판에서 Claude와 Codex 사이에 대화를 옮겨 이어 쓰는 기능을 추가했습니다(판 메뉴의 \"Claude로 이어쓰기\"·\"Codex로 이어쓰기\", 판 계정 메뉴에서 다른 회사 계정 선택).\n- 터미널·대화 판에 음성 입력을 추가했습니다(설정에서 켜기, 기본은 꺼짐).\n- 세션 재시작·CLI 전체 업데이트·계정 바꿔 이어쓰기가 Claude가 마지막으로 작업하던 폴더에서 다시 열리고, 입력이 남아 있어도 확인 후 재시작할 수 있게 했습니다.\n- 터미널 판의 Claude를 fullscreen 화면으로 띄우는 설정을 추가하고 기본으로 켰습니다.\n- 설정에 'Codex를 yolo로 띄우기' 스위치를 추가했습니다.\n- Codex 터미널 판도 판 메시지를 받고, K-Mux가 띄운 Claude·Codex 판은 K-Mux 도구를 확인창 없이 씁니다.\n- 미리보기 뷰어가 파일 변경을 따라 다시 그리고, 웹 뷰어에서 ⌘R·⌘L과 우클릭 메뉴를 쓸 수 있습니다.\n- Fable 주간 사용량 표시 옵션을 추가하고, 사용량이 오래된 값으로 남던 문제를 고쳤습니다.\n- 터미널 표·인용 안의 글 선택과 복사, 판 크기 어긋남 등 여러 문제를 고쳤습니다.\n- ChatGPT 로컬 MCP를 별도 local 플러그인으로 옮기고, 앱에서 Tunnel을 걷어냈습니다."
 }
