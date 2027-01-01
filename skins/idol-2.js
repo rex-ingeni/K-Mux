@@ -431,7 +431,7 @@ OfficeScenes.add('idol', (() => {
     const frameAt = (t, a) => Math.floor(((t + a.index * 410) % CYCLE) / 120); // 0..11
 
 const TEAM = ['#ff5d9e', '#4f8dff', '#a06bff'];
-const TRAITS = { wide: false, tableGap: 120, sitFoot: 13, leadFoot: 1, leadHeight: 40, alarmTop: y => (y > 250 ? 252 : TOP + 4) };
+const TRAITS = { wide: 0.5, tableGap: 120, sitFoot: 13, leadFoot: 1, leadHeight: 40, alarmTop: y => (y > 250 ? 252 : TOP + 4) };
 const ROUTE = {
   out: (x, dx, left) => [[left + 24, 122], [dx, 288, 1], [dx, 298], [x, 298]],
   back: (x, dx, left) => [[x, 298], [dx, 298], [dx, 288], [left + 24, 122, 1]],
@@ -472,7 +472,104 @@ function idol() {
     (x, y, s, c) =>
       po([[x, y - s], [x + s * 0.8, y], [x, y + s], [x - s * 0.8, y]], c),
   ];
+  /* 층 바깥: 위는 공연장 천장과 위층 객석, 양옆은 막과 스피커, 아래는 앞줄 관객(draw에서) */
+  const BALCONY = 58;
+  const tiers = () => (PAD.t > 150 ? 2 : PAD.t > 46 ? 1 : 0);
+  const around = () => {
+    const { l, r, t, b } = PAD, left = -l, all = W + l + r, mid = W / 2;
+    px(left, -t, all, H + t + b, '#0b0716');
+    for (let y = -t, i = 0; y < 0; y += 18, i++) px(left, y, all, 18, shade('#1d1438', 0.45 + 0.55 * Math.min(1, (i * 18) / (t + 1))));
+    if (t > 20) {
+      for (const f of [0.4, 0.62, 0.84, 1.06, 1.3]) {
+        ring(mid, 20, all * 0.62 * f, (t + 20) * f, '#3b2f66', 900, 2, 0.5, 1);
+        ring(mid, 23, all * 0.62 * f, (t + 20) * f, '#271d49', 900, 1, 0.5, 1);
+      }
+      for (let k = -5; k <= 5; k++) ln(mid + k * all * 0.035, 10, mid + k * all * 0.16, -t, 1, '#32275a');
+    }
+    for (let n = 0; n < tiers(); n++) {
+      const y = -14 - n * BALCONY;
+      px(left, y - 30, all, 30, '#130c26');
+      for (let row = 0; row < 3; row++)
+        for (let x = left + (row % 2) * 5; x < left + all; x += 10) el(x + 4, y - 20 + row * 8, 3.4, 4, ['#2c2148', '#35284f', '#241b3d'][(x + row) % 3 | 0] || '#2c2148');
+      px(left, y, all, 12, '#2a1f4c');
+      px(left, y, all, 2, '#5f4f95');
+      px(left, y + 10, all, 2, '#1a1233');
+      for (let x = left + 6; x < left + all; x += 24) px(x, y + 5, 12, 2, '#40326f');
+    }
+    for (const [from, w, side] of [[left, l, -1], [W, r, 1]]) {
+      if (w <= 0) continue;
+      clip(from, 0, w, 236, () => {
+        px(from, 0, w, 236, '#2b1030');
+        for (let x = 0; x < w; x += 9) {
+          px(from + x, 0, 5, 236, '#4a1c4a');
+          px(from + x + 1, 0, 1, 236, '#6d2f66');
+        }
+        for (let x = 0; x < w; x += 27) el(from + x + 13, 0, 15, 12, '#5d2557');
+        px(from, 184, w, 2, '#6d2f66');
+        px(from, 194, w, 42, '#0b0716');
+        const sx = side < 0 ? -32 : W + 4;
+        for (let j = 0; j < 4; j++) {
+          box(sx, 56 + j * 32, 28, 31, '#26213b');
+          el(sx + 14, 68 + j * 32, 8, 7, '#0d0a16');
+          el(sx + 14, 68 + j * 32, 5, 4.5, '#4a4468');
+          el(sx + 14, 81 + j * 32, 4, 3, '#0d0a16');
+        }
+      });
+    }
+  };
+  /* 뒷모습 관객 한 줄. 한 폭을 그려 두고 이어 붙인다 */
+  const STRIP = 154;
+  const crowd = (row, pose, color) =>
+    paper(['crowd', row % 3, pose, color].join('|'), STRIP, 62, () => {
+      const hair = [['#2c2140', '#3a2b4f', '#252a48'], ['#241b36', '#302442', '#1f2340'], ['#1c152b', '#271d37', '#191c33']][row % 3];
+      for (let i = 0; i < 7; i++) {
+        const x = 11 + i * 22, hc = hair[(i * 2 + row) % 3], up = pose && (i + pose) % 2 ? 2 : 0, y = 32 - up;
+        if ((i + row * 2) % 3 === 0) {
+          const sway = pose ? (pose === 1 ? -3 : 3) : 0, sx = x + 9;
+          ln(x + 6, y + 8, sx, y - 10, 3, hc);
+          ln(sx, y - 10, sx + sway, y - 18, 1.5, '#e9e4f2');
+          if (pose) al(0.25, () => el(sx + sway, y - 23, 7, 7, color));
+          el(sx + sway, y - 23, 4, 4.5, pose ? color : shade(color, 0.45));
+          if (pose) px(sx + sway - 1, y - 26, 2, 2, '#fff');
+        }
+        el(x, y + 22, 12, 13, shade(hc, 0.8));
+        el(x, y, 8, 9, hc);
+        px(x - 4, y - 6, 5, 2, shade(hc, 1.35));
+      }
+    });
+  const audience = (t, on, hot) => {
+    const { l, r, b } = PAD;
+    if (b < 6) return;
+    const colors = RM.length ? RM.map(m => TEAM[m.th]) : TEAM;
+    px(-l, H, W + l + r, 4, '#59607a');
+    px(-l, H + 4, W + l + r, b, '#0b0716');
+    for (let x = -l + 10; x < W + r; x += 46) px(x, H + 4, 3, Math.min(b, 16), '#3c435f');
+    const beat = Math.floor(t / BEAT);
+    for (let row = 0, y = H + 2; y < H + b + 4; row++, y += 21) {
+      const pose = on ? 1 + ((beat + row) % 2) : 0, lift = hot && (beat + row) % 2 ? 3 : 0, shift = (row * 37) % STRIP;
+      for (let x = -l - shift, i = 0; x < W + r; x += STRIP, i++) g.drawImage(crowd(row, pose, colors[(i + row) % colors.length]), R(x), R(y - lift));
+      /* 뒤로 갈수록 어두워야 무대가 먼저 보인다 */
+      if (row) al(0.13, () => px(-l, y - 12, W + l + r, H + b - y + 12, '#0b0716'));
+    }
+  };
+  /* 위층 객석의 응원봉과 천장의 레이저 */
+  const heights = (t, on, hot) => {
+    if (!on) return;
+    const { l, r } = PAD, all = W + l + r, beat = Math.floor(t / BEAT), colors = RM.map(m => TEAM[m.th]);
+    for (let n = 0; n < tiers(); n++)
+      for (let i = 0; i < all / 15; i++) {
+        const k = i * 7 + n * 5;
+        px(-l + 4 + i * 15 + ((beat + k) % 2) * 2, -42 - n * BALCONY + ((k * 3) % 17), 2, 4, (k + beat) % 5 ? colors[i % colors.length] : '#fff');
+      }
+    if (PAD.t > 46)
+      for (let i = 0; i < 6; i++) {
+        const x = -l + (all * (i + 0.5)) / 6, lean = wave(t / 5200 + i * 0.21) * 60;
+        add(hot ? 0.3 : 0.16, () => po([[x, -PAD.t], [x + 2, -PAD.t], [x + lean + 4, 0], [x + lean, 0]], colors[i % colors.length]));
+      }
+  };
   const back = () => {
+    const left = -PAD.l, all = W + PAD.l + PAD.r, from = step => -Math.ceil(PAD.l / step) * step, to = W + PAD.r;
+    around();
     px(0, 0, W, H, '#120c22');
     RM.forEach(({ x, w: RW, th: i }) =>
       clip(x, 8, RW, 228, () => {
@@ -513,17 +610,24 @@ function idol() {
     }
     px(0, 0, W, 8, '#1f1836');
     /* 대기실 */
-    px(0, 236, W, 52, '#f3dfe6');
-    for (let k = 0; k < W; k += 20) px(k, 248, 10, 36, '#f8e9ee');
-    px(0, 236, W, 12, '#3a2d5c');
-    px(0, 237, W, 1, '#6b58a0');
-    px(0, 282, W, 6, '#c98fa6');
-    px(0, 288, W, 78, '#d9c3b4');
+    px(left, 236, all, 52, '#f3dfe6');
+    for (let k = from(20); k < to; k += 20) px(k, 248, 10, 36, '#f8e9ee');
+    px(left, 236, all, 12, '#3a2d5c');
+    px(left, 237, all, 1, '#6b58a0');
+    px(left, 282, all, 6, '#c98fa6');
+    px(left, 288, all, 78, '#d9c3b4');
     for (let y = 288, r = 0; y < H; y += 13, r++) {
-      px(0, y, W, 1, '#c5ab9b');
-      for (let k = (r * 31) % 54; k < W; k += 54) px(k, y, 1, 13, '#c5ab9b');
+      px(left, y, all, 1, '#c5ab9b');
+      for (let k = from(54) + ((r * 31) % 54); k < to; k += 54) px(k, y, 1, 13, '#c5ab9b');
     }
-    al(0.18, () => px(0, 288, W, 4, '#000'));
+    al(0.18, () => px(left, 288, all, 4, '#000'));
+    /* 양옆에는 장비 상자 */
+    for (const x of [-46, W + 8])
+      for (const [dx, y, w, h] of [[0, 318, 38, 26], [5, 296, 28, 22]]) {
+        box(x + dx, y, w, h, '#3c435f');
+        px(x + dx + 2, y + 2, w - 4, 2, '#7f86a8');
+        px(x + dx + w / 2 - 4, y + h / 2, 8, 3, '#c9d0dc');
+      }
     RM.forEach(({ x, th: i }) => {
       const d = x + 106;
       box(d - 17, 246, 34, 42, '#1c1430');
@@ -649,6 +753,9 @@ function idol() {
     },
     draw(S, A) {
       const t = S.t, beat = Math.floor(t / BEAT), L = [], top = [];
+      const busy = RM.flatMap((_, ti) => busyIn(A, ti)), loud = busy.some(a => a.act === 'command');
+      heights(t, busy.length > 0, loud);
+      top.push(() => audience(t, busy.length > 0, loud));
       RM.forEach(({ x, w: RW, th }, ti) => {
         const C = TEAM[th], m = x + R(RW / 2), SW = RW - 54, team = busyIn(A, ti), on = team.length > 0,
           hot = team.some(a => a.act === 'command'), b = (t % BEAT) / BEAT;

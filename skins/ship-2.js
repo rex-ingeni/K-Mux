@@ -431,7 +431,7 @@ OfficeScenes.add('ship', (() => {
     const frameAt = (t, a) => Math.floor(((t + a.index * 410) % CYCLE) / 120); // 0..11
 
 const TEAM = ['#ff8a4c', '#4cc3ff', '#8ee06a'];
-const TRAITS = { wide: false, tableGap: 106, sitFoot: 17, leadFoot: 20, leadHeight: 54, alarmTop: y => (y > 250 ? 252 : TOP + 4) };
+const TRAITS = { wide: 0.55, tableGap: 106, sitFoot: 17, leadFoot: 20, leadHeight: 54, alarmTop: y => (y > 250 ? 252 : TOP + 4) };
 const ROUTE = {
   out: (x, dx) => [[dx, 230], [dx, 288, 1], [dx, 298], [x, 298]],
   back: (x, dx) => [[x, 298], [dx, 298], [dx, 288], [dx, 230, 1]],
@@ -451,7 +451,97 @@ function ship() {
     M = { top: '#9aa7c6', hi: '#cfd9ee', side: '#4b5674', low: '#323b56', dark: '#161d36' },
     C1 = '#5fd4ff';
   const PLANET = [['#4f8fe0', '#7fb8f5', '#2f63ad'], ['#d98a5a', '#f2b88a', '#a35f3a'], ['#58b98f', '#8fe0bb', '#36836a']];
+  /* 층 바깥: 우주를 나는 배의 단면. 위는 갑판, 왼쪽은 엔진, 오른쪽은 뱃머리, 아래는 행성 */
+  const around = () => {
+    const { l, r, t, b } = PAD, left = -l, all = W + l + r, q = rnd(91);
+    px(left, -t, all, H + t + b, '#070a1e');
+    for (const [fx, y, rx, ry, c] of [[0.2, -t * 0.62, 150, 46, '#3a2a78'], [0.28, -t * 0.55, 90, 26, '#5a3a98'], [0.8, -t * 0.4, 170, 38, '#1d3f78'], [0.72, -t * 0.46, 90, 20, '#2a5a98']])
+      for (let i = 4; i; i--) al(0.1, () => el(left + all * fx, y, (rx * i) / 4, (ry * i) / 4, c));
+    for (let i = 0; i < (all * (H + t + b)) / 900; i++) px(left + q() * all, -t + q() * (H + t + b), q() < 0.12 ? 2 : 1, 1, q() < 0.25 ? '#ffffff' : '#7583b8');
+    if (t > 110) {
+      const x = left + all * 0.84, y = -t * 0.68;
+      el(x, y, 21, 21, '#d98a5a');
+      el(x - 4, y - 5, 14, 13, '#f2b88a');
+      for (const k of [-7, 1, 9]) px(x - 17, y + k, 32, 2, '#b06a42');
+      ring(x, y, 34, 8, '#e8d2b0', 220, 2, 0.02, 0.48);
+    }
+    if (b > 24) {
+      const x = W * 0.62, rx = all * 0.7, y = H + b + 130;
+      for (const [grow, a] of [[12, 0.1], [7, 0.16], [3, 0.3]]) al(a, () => el(x, y, rx + grow * 2, 130 + Math.min(b - 22, 74) + grow, '#7fd0ff'));
+      const top = 130 + Math.min(b - 22, 74);
+      el(x, y, rx, top, '#2f63ad');
+      el(x - 20, y + 5, rx - 26, top - 5, '#3f7fd0');
+      for (let i = 0; i < 26; i++) al(0.8, () => el(x + (q() - 0.5) * rx * 1.3, H + b - q() * Math.min(b - 30, 60) + 6, 14 + q() * 26, 2 + q() * 4, i % 3 ? '#58b98f' : '#e9f3ff'));
+    }
+    /* 선체 */
+    px(W, 0, 10, H, M.side);
+    px(W, 0, 1, H, M.dark);
+    const nose = Math.max(0, Math.min(r - 10, 74)), plate = (y, h) => {
+      px(-12, y, W + 24, h, M.side);
+      for (let x = -4; x < W + 8; x += 34) px(x, y, 1, h, M.low);
+    };
+    if (r > 8) {
+      po([[W + 8, -12], [W + 20, -8], [W + nose, H * 0.5], [W + nose, H * 0.64], [W + 20, H + 8], [W + 8, H + 12]], M.dark);
+      po([[W + 8, -10], [W + 19, -6], [W + nose - 3, H * 0.51], [W + nose - 3, H * 0.63], [W + 19, H + 6], [W + 8, H + 10]], M.side);
+      po([[W + 8, -10], [W + 15, -8], [W + nose * 0.62, H * 0.5], [W + 8, H * 0.5]], '#66739a');
+      for (const y of [70, 130, 190]) { box(W + 13, y, 8, 20, '#9fe6ff'); px(W + 14, y + 1, 2, 18, '#fff'); }
+      if (nose > 36) { el(W + nose - 9, H * 0.57, 4, 12, '#fff6c2'); }
+    }
+    plate(-12, 12);
+    px(-12, -12, W + 24, 2, M.hi);
+    plate(H, 12);
+    px(-12, H + 10, W + 24, 2, M.dark);
+    if (l > 0) {
+      px(-12, 0, 12, H, M.side);
+      px(-12, 0, 2, H, M.top);
+      for (const y of ENGINES) {
+        po([[-12, y - 26], [-24, y - 20], [-24, y + 20], [-12, y + 26]], M.top);
+        po([[-24, y - 15], [-36, y - 23], [-36, y + 23], [-24, y + 15]], M.dark);
+        po([[-25, y - 13], [-34, y - 20], [-34, y + 20], [-25, y + 13]], M.low);
+      }
+    }
+    if (t > 30) {
+      const a = W * 0.28, z = W * 0.66;
+      po([[a - 16, -12], [a + 4, -32], [z - 10, -32], [z + 24, -12]], M.dark);
+      po([[a - 13, -12], [a + 5, -30], [z - 11, -30], [z + 20, -12]], M.top);
+      for (let x = a + 14; x < z - 16; x += 18) { px(x, -25, 11, 6, M.dark); px(x + 1, -24, 9, 4, (x | 0) % 3 ? '#ffe9a8' : '#9fe6ff'); }
+      if (t > 66) {
+        px(a + 22, -62, 2, 30, M.top);
+        px(a + 21, -64, 4, 3, '#ff6f5a');
+        po([[z - 46, -54], [z - 18, -46], [z - 30, -36]], M.hi);
+        ln(z - 32, -42, z - 32, -30, 2, M.top);
+        el(z - 40, -55, 2, 2, C1);
+      }
+    }
+    if (b > 20) {
+      po([[30, H + 12], [58, H + 24], [W - 58, H + 24], [W - 30, H + 12]], M.low);
+      for (let x = 70; x < W - 66; x += 26) px(x, H + 17, 10, 2, C1);
+    }
+  };
+  const ENGINES = [70, 300];
+  /* 일하는 사람이 많을수록 별이 빨리 지나가고 엔진 불꽃이 길어진다 */
+  const sailing = { t: null, far: 0 };
+  const voyage = (t, count) => {
+    const { l, r, t: up, b } = PAD;
+    sailing.far += Math.min(200, Math.max(0, t - (sailing.t ?? t))) * (0.012 + 0.016 * Math.min(6, count));
+    sailing.t = t;
+    const all = W + l + r, long = count ? 4 + Math.min(6, count) * 2 : 1;
+    const zones = [[-up, Math.max(0, up - 68)], [H + 28, Math.max(0, Math.min(b - 28, 30))]];
+    for (const [from, h] of zones)
+      for (let i = 0; i < Math.min(36, (all * h) / 2600); i++) {
+        const near = 1 + (i % 3) * 0.7, x = all - ((i * 131 + sailing.far * near) % (all + 20));
+        px(-l + x, from + ((i * 47) % Math.max(1, h)), long * near, 1, i % 4 ? '#8fa0d8' : '#ffffff');
+      }
+    if (l > 38 && count)
+      for (const y of ENGINES) {
+        const reach = Math.min(l - 36, 16 + Math.min(6, count) * 6 + wave(t / 170 + y) * 4);
+        add(0.35, () => po([[-36, y - 20], [-36, y + 20], [-36 - reach, y]], '#4cc3ff'));
+        po([[-36, y - 13], [-36, y + 13], [-36 - reach * 0.7, y]], '#9fe6ff');
+        po([[-36, y - 6], [-36, y + 6], [-36 - reach * 0.4, y]], '#ffffff');
+      }
+  };
   const back = () => {
+    around();
     px(0, 0, W, H, '#232b42');
     RM.forEach(m =>
       clip(m.x, 8, m.w, 228, () => {
@@ -721,6 +811,7 @@ function ship() {
     },
     draw(S, A) {
       const t = S.t, L = [], top = [];
+      voyage(t, RM.reduce((sum, _, ti) => sum + busyIn(A, ti).length, 0));
       RM.forEach((m, ti) => {
         const { th, w: RW } = m,
           c0 = capX(m);
